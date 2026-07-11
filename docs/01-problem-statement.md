@@ -40,7 +40,7 @@ We are shipping that load-bearing agent.
 
 ## The single job of the product
 
-> Let a user upload a real construction drawing, ask questions about any region of it, and get an accurate, source-grounded Bill of Quantities in ₹ — filed straight into their Google Sheet.
+> Let a user upload a real construction drawing, ask questions about any element on it, and get an accurate, source-grounded Bill of Quantities in ₹ — filed straight into their Google Sheet.
 
 ## Project success criteria
 

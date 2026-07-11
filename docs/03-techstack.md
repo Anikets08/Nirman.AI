@@ -9,15 +9,14 @@
 | Layer | Choice | Notes |
 |-------|--------|-------|
 | **Frontend** | React 18 + Vite + TypeScript + Tailwind | Lean, no heavy component library |
-| **PDF rendering** | `pdfjs-dist` (pdf.js) on `<canvas>` | CSS-transform pan/zoom; client-side high-res region crop |
+| **PDF rendering** | `pdfjs-dist` (pdf.js) on `<canvas>` | CSS-transform pan/zoom; element highlight from stored `bbox` + hi-res element crop |
 | **Backend** | Python 3.12, **FastAPI + uvicorn** | Single local process |
 | **Package manager** | **uv** (astral) | `uv init` / `uv add` / `uv run` |
 | **PDF ingestion (server)** | **PyMuPDF (`pymupdf`/fitz)** | One-time processing on upload: render sheets, build index |
 | **AI SDK** | **`google-genai`** | The current Gemini SDK (NOT the deprecated `google-generativeai`) |
 | **Orchestration** | **Hand-rolled asyncio pipeline** over `google-genai` | ADK evaluated and rejected for this scope — see below |
-| **Persistence** | **SQLite** (stdlib `sqlite3`) | Cross-session storage of projects, sheets, Q&A, comments, BOQs |
+| **Persistence** | **SQLite** (stdlib `sqlite3`) | Cross-session storage of projects, sheets, element index, element Q&A, BOQs |
 | **Sheets** | **gspread** + **service account** | Zero OAuth in the demo |
-| **Voice (stretch)** | Gemini Live API over FastAPI WebSocket | `gemini-3.1-flash-live-preview` |
 | **Hosting** | None — run locally on the demo laptop | Deployment buys no judging points |
 
 ---
@@ -27,8 +26,7 @@
 | Task | Model |
 |------|-------|
 | Vision extraction, arithmetic, grounding, reasoning (A1–A4) | `gemini-3.5-flash` |
-| Voice Q&A (stretch) | `gemini-3.1-flash-live-preview` |
-| Non-realtime "read summary aloud" fallback | `gemini-3.1-flash-tts-preview` |
+| Element-anchored Q&A (Phase 1) | `gemini-3.5-flash` (vision) |
 | Optional managed-agent garnish (post-MVP only) | `antigravity-preview-05-2026` (Interactions API) |
 
 ### Built-in Gemini tools we use
@@ -68,7 +66,6 @@ dependencies = [
     "gspread>=6.1",             # Google Sheets
     "pydantic>=2.7",            # schemas / structured output
     "python-dotenv>=1.0",
-    "websockets>=13.0",        # Live API proxy (stretch)
 ]
 ```
 

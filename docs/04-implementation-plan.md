@@ -10,7 +10,7 @@ This plan is **backbone-first**. Before any agents or fancy UI, we build the spi
 ┌──────────────┐   upload    ┌───────────────────────────────┐
 │  React (Vite)│ ──────────► │  FastAPI backend (uv, py3.12) │
 │  PDF canvas  │             │                               │
-│  region select│  crop PNG   │  Ingestion:  PyMuPDF render   │
+│  element pick │  ask + ctx  │  Ingestion:  PyMuPDF render   │
 │  agent sidebar│ ──────────► │  Understanding: Gemini pass   │
 └──────────────┘   /analyze  │  Pipeline:  A1..A5 (genai)    │
         ▲                     │  Persistence:  SQLite         │
@@ -205,11 +205,28 @@ Ingestion flow per document:
 
 ---
 
-## PHASE 1 — Canvas interaction & region Q&A
+## PHASE 1 — Element-anchored Q&A
 
-- pdf.js pan/zoom + rubber-band **region select** on the frontend (crop at scale ~6 for legibility).
-- `POST /sheets/{id}/ask` with `{region, question, crop_png}` → single `gemini-3.5-flash` vision call → persist both `messages` rows (user + assistant).
-- Pinned comments: `POST/GET /sheets/{id}/comments`, rendered inside the transformed canvas so they pan/zoom for free.
+We already extract a structured **element index** per sheet at ingest (footings, walls, columns,
+rebar schedules, notes — each with a `bbox`, `kind`, `label`, `description`, and schedule `data`).
+Phase 1 makes those elements *interrogable* instead of asking the user to draw boxes:
+
+1. **Select an element** in the sheet's index → it **highlights on the canvas** via its stored
+   `bbox` (no new vision pass, the geometry is already persisted).
+2. A **"Ask AI"** affordance opens a chat **scoped to that element** — e.g. *"how much steel does
+   this use,"* *"what's the concrete volume,"* *"what grade is this,"* *"explain this detail."*
+3. The answer is grounded in the element **plus the whole sheet's context** — the sheet's stored
+   understanding (title block, notes, materials/grades) and its other elements — so cross-references
+   ("as per General Note 4", "same as F1") resolve without re-reading the PDF.
+
+- `POST /api/elements/{id}/ask` with `{question}` → one `gemini-3.5-flash` call. The prompt is
+  assembled **from persisted data** (element record + sheet understanding + every other element on
+  the sheet + a hi-res crop of the element's `bbox` when vision helps) → persist both `messages`
+  rows (user + assistant), anchored to the element via `messages.element_id`.
+  `GET /api/elements/{id}/messages` restores the thread on reload. (`app/qna.py`.)
+- **Why this beats region-select:** the expensive understanding is done once at ingest; a question is
+  a cheap, well-grounded single call. This is the payoff for the indexing work in Phase 0 — the user
+  can "come back any time and ask" without the LLM re-processing the drawing.
 
 ---
 
@@ -230,11 +247,6 @@ Ingestion flow per document:
 
 ---
 
-## PHASE 4 — Stretch: multilingual voice
-
-- FastAPI WebSocket proxy to Gemini Live (`gemini-3.1-flash-live-preview`); browser mic → 16 kHz PCM; inject the current sheet's understanding JSON as context; reply in Hindi/Kannada.
-- **Hard cut-line:** if not answering end-to-end in rehearsal by hour 5.5, drop it. Fallback: a "🔊 Read summary in Hindi" button hitting `gemini-3.1-flash-tts-preview` (near-zero risk).
-
 ---
 
 ## Build timeline (3 people, 6.5 h)
@@ -243,10 +255,10 @@ Ingestion flow per document:
 |------|----|----|----|
 | 0.0–0.5 | Vite scaffold | **Phase 0.1–0.2**: uv init, SQLite schema | verify Gemini key + service-account sheet write |
 | 0.5–2.0 | canvas render + pan/zoom | **Phase 0.3–0.5**: upload + ingest + read-back | iterate the *understanding* + A1 prompts on real crops |
-| 2.0–3.5 | region select + crop + agent sidebar | **Phase 2**: A1–A3 over SSE | golden PDF locked; hand-verify a concrete volume |
+| 2.0–3.5 | element select + highlight + agent sidebar | **Phase 2**: A1–A3 over SSE | golden PDF locked; hand-verify a concrete volume |
 | 3.5–4.5 | wire estimate flow | **Phase 2–3**: A4, A5, Sheets | end-to-end run writes live sheet |
 | — | | | **✅ Hour 4.5 = demo-safe MVP.** Record backup video; cache agent JSON behind `?demo=1` |
-| 4.5–5.5 | pins, polish, ₹ totals | hardening | voice attempt OR Antigravity garnish (pick one) |
+| 4.5–5.5 | element Q&A polish, ₹ totals | hardening | Antigravity garnish (optional, if ahead) |
 | 5.5–6.5 | two full rehearsals · freeze at 6.0 · rehearse the 90-sec pitch | | |
 
 ---
@@ -259,7 +271,7 @@ Ingestion flow per document:
 | 2 | Flaky/rate-limited API keys | backup AI Studio key; ~9 calls/run is fine; retry-with-backoff; `?demo=1` cached mode |
 | 3 | Search grounding returns junk rates | anchored prompts ("₹/cum RCC M30 Bangalore 2026"); code-side sanity clamps; hardcoded "indicative" fallback table |
 | 4 | OAuth / Sheets friction live | service account + pre-shared sheet; verified in first 30 min; tab pre-opened |
-| 5 | Orchestration framework time-sink | ADK rejected; plain asyncio; stubs let FE/BE integrate from hour 1; voice/Antigravity strictly post-MVP |
+| 5 | Orchestration framework time-sink | ADK rejected; plain asyncio; stubs let FE/BE integrate from hour 1; Antigravity strictly post-MVP |
 
 ---
 
