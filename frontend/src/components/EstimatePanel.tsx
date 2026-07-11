@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   estimateProjectStream,
+  getLatestBoq,
   getSettings,
   getStructure,
   pushRunToSheet,
@@ -107,6 +108,36 @@ export function EstimatePanel({ documentId }: { documentId: string }) {
       .catch(() => setStructure(null));
   }, [documentId]);
 
+  // Restore the last saved BOQ on load / document switch so a refresh doesn't
+  // wipe the estimate. The run itself is persisted server-side.
+  useEffect(() => {
+    let cancelled = false;
+    getLatestBoq(documentId)
+      .then((run) => {
+        if (cancelled) return;
+        if (run && run.lines.length > 0) {
+          setLines(run.lines);
+          setTotals({
+            total: run.total_inr ?? undefined,
+            buffered: run.buffered_total_inr ?? undefined,
+          });
+          setRunId(run.id);
+          setSheetUrl(run.sheet_url ?? null);
+        } else {
+          setLines([]);
+          setTotals({});
+          setRunId(null);
+          setSheetUrl(null);
+        }
+      })
+      .catch(() => {
+        /* no prior run — leave the panel empty */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [documentId]);
+
   useEffect(() => {
     getSettings().then(setSettings).catch(() => setSettings(null));
   }, []);
@@ -202,7 +233,7 @@ export function EstimatePanel({ documentId }: { documentId: string }) {
           disabled={running || readyCount === 0}
           className="btn-primary shrink-0 text-xs disabled:opacity-50"
         >
-          {running ? "Running…" : started ? "Re-run" : "Generate BOQ"}
+          {running ? "Running…" : started || lines.length > 0 ? "Re-run" : "Generate BOQ"}
         </button>
       </div>
 

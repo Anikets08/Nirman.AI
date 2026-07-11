@@ -274,6 +274,23 @@ export const connectSheet = (url: string): Promise<{ sheet_url: string; sheet_id
 export const pushRunToSheet = (runId: string): Promise<{ sheet_url: string }> =>
   fetch(`/api/boq_runs/${runId}/push`, { method: "POST" }).then(jsonOrThrow);
 
+// A persisted BOQ run, for restoring the estimate panel on reload.
+export interface BoqRun {
+  id: string;
+  sheet_id: string;
+  status: string;
+  region: number[] | null;
+  total_inr: number | null;
+  buffered_total_inr: number | null;
+  sheet_url: string | null;
+  created_at: string;
+  lines: BoqLine[];
+}
+
+// Latest completed run for a document; null if it's never been estimated.
+export const getLatestBoq = (docId: string): Promise<BoqRun | null> =>
+  fetch(`/api/documents/${docId}/latest_boq`).then(jsonOrThrow);
+
 export const api = {
   getProject: (): Promise<Project> => fetch("/api/project").then(jsonOrThrow),
   getDocument: (id: string): Promise<DocumentT> =>

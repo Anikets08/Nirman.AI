@@ -453,11 +453,7 @@ def get_geometry(doc_id: str) -> dict[str, Any]:
     return scene.build_scene(doc_id)
 
 
-@app.get("/api/boq_runs/{run_id}", response_model=BoqRunOut)
-def get_boq_run(run_id: str) -> BoqRunOut:
-    data = db.get_boq_run(run_id)
-    if not data:
-        raise HTTPException(404, "run not found")
+def _boq_run_out(data: dict[str, Any]) -> BoqRunOut:
     r = data["run"]
     cols = ("item", "spec", "unit", "quantity", "rate_inr", "amount_inr",
             "risk_buffer_pct", "buffered_amount_inr", "source")
@@ -468,6 +464,22 @@ def get_boq_run(run_id: str) -> BoqRunOut:
         created_at=r["created_at"],
         lines=[BoqLineOut(**{k: line[k] for k in cols}) for line in data["lines"]],
     )
+
+
+@app.get("/api/documents/{doc_id}/latest_boq", response_model=Optional[BoqRunOut])
+def latest_boq(doc_id: str) -> Optional[BoqRunOut]:
+    """Most recent completed BOQ for a document, so the panel restores it on reload.
+    Returns null when the document has never been estimated."""
+    data = db.get_latest_boq_run_for_document(doc_id)
+    return _boq_run_out(data) if data else None
+
+
+@app.get("/api/boq_runs/{run_id}", response_model=BoqRunOut)
+def get_boq_run(run_id: str) -> BoqRunOut:
+    data = db.get_boq_run(run_id)
+    if not data:
+        raise HTTPException(404, "run not found")
+    return _boq_run_out(data)
 
 
 @app.post("/api/boq_runs/{run_id}/push")

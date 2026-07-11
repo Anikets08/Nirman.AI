@@ -389,6 +389,22 @@ def get_boq_run(run_id: str) -> Optional[dict[str, Any]]:
         return {"run": run, "lines": lines}
 
 
+def get_latest_boq_run_for_document(document_id: str) -> Optional[dict[str, Any]]:
+    """The most recent completed run for a document, so the UI can restore it on reload.
+    Runs are anchored on a sheet, so we join back to the owning document."""
+    with connect() as conn:
+        run = conn.execute(
+            "SELECT r.* FROM boq_runs r JOIN sheets s ON r.sheet_id = s.id "
+            "WHERE s.document_id = ? AND r.status = 'done' "
+            "ORDER BY r.created_at DESC LIMIT 1",
+            (document_id,),
+        ).fetchone()
+        if not run:
+            return None
+        lines = conn.execute("SELECT * FROM boq_lines WHERE run_id = ?", (run["id"],)).fetchall()
+        return {"run": run, "lines": lines}
+
+
 # --- Structure Mapper persistence ------------------------------------------
 def get_document_sheets(document_id: str) -> list[sqlite3.Row]:
     with connect() as conn:
