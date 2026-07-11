@@ -24,8 +24,9 @@ export function Hero() {
         </h1>
 
         <p className="mt-6 max-w-xl font-mono text-sm leading-relaxed text-body sm:text-[15px]">
-          Nirman.AI gives construction estimators a faster way to measure, quantify, and price from
-          tender drawings — so you can bid more work and win more projects.
+          Upload a tender drawing. Nirman.AI indexes every sheet, answers questions about any
+          element, rebuilds the structure in measurable 3D, and runs a five-agent pipeline that
+          files a costed, source-grounded BOQ into your Google Sheet.
         </p>
 
         <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -37,9 +38,22 @@ export function Hero() {
           </a>
         </div>
 
-        <p className="mt-8 font-mono text-xs text-muted">
-          PDF in · costed Bill of Quantities out — grounded in the drawing, priced in ₹.
-        </p>
+        <div className="mt-8 flex flex-wrap gap-2">
+          {[
+            "Element-anchored Q&A",
+            "Truth-3D model",
+            "Python-exact quantities",
+            "Live ₹ rates",
+            "Writes to Google Sheets",
+          ].map((c) => (
+            <span
+              key={c}
+              className="rounded-full border border-line bg-surface px-2.5 py-1 font-mono text-[11px] text-muted"
+            >
+              {c}
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   );

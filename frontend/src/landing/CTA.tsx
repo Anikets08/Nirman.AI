@@ -12,18 +12,15 @@ export function CTA() {
               Turn your next tender into a bid in hours, not weeks.
             </h2>
             <p className="mx-auto mt-5 max-w-md font-mono text-sm leading-relaxed text-body">
-              Upload a real drawing and watch the pipeline produce a source-grounded, costed BOQ —
-              no setup required.
+              Upload a real drawing and watch five agents produce a source-grounded, costed BOQ —
+              then explore it in 3D.
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
               <Link to="/app" className="btn-primary px-6 py-3 text-[15px]">
                 Open the workspace
               </Link>
-              <a
-                href="mailto:hello@nirman.ai"
-                className="btn-ghost px-6 py-3 text-[15px]"
-              >
-                Book a demo
+              <a href="#pipeline" className="btn-ghost px-6 py-3 text-[15px]">
+                Meet the agents
               </a>
             </div>
           </div>

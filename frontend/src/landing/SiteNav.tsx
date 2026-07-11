@@ -32,7 +32,7 @@ export function SiteNav() {
             Open workspace
           </Link>
           <a href="#contact" className="btn-primary">
-            Book a demo
+            Get started
           </a>
         </div>
       </div>

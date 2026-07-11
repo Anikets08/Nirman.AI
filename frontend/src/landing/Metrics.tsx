@@ -1,18 +1,18 @@
 const STATS = [
   {
-    value: "−70%",
-    label: "takeoff time",
-    body: "Cut the days spent on manual measurement and schedule reading. Nirman.AI generates accurate takeoffs from tender drawings in a fraction of the time.",
+    value: "15 d → min",
+    label: "per-tender takeoff",
+    body: "The manual loop — reading every element, tallying 100+ BOQ lines, chasing rates — becomes one upload and a pipeline run.",
   },
   {
-    value: "3–5×",
-    label: "tenders bid",
-    body: "Clear the takeoff bottleneck and put your team on more tenders each quarter — without adding senior estimators to headcount.",
+    value: "5",
+    label: "agents, streamed live",
+    body: "Vision reading, Python-sandbox arithmetic, live ₹ rate search, risk buffering, and a deterministic Sheets writer — you watch every handoff.",
   },
   {
-    value: "99%",
-    label: "numerical integrity",
-    body: "Volumes and steel weights are computed in a Python sandbox, not guessed by a model — so the arithmetic behind every bid holds up.",
+    value: "0",
+    label: "invented numbers",
+    body: "Dimensions come only from figured values printed on the drawing; quantities are computed in code; anything missing is flagged — never guessed.",
   },
 ];
 

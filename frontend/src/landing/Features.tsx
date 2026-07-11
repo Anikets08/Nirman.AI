@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import { BoqSheetMock, ElementDetectionMock, PlanChatMock } from "./mockups";
+import {
+  BoqSheetMock,
+  PlanChatMock,
+  SheetIndexMock,
+  StructureFusionMock,
+  Truth3DMock,
+} from "./mockups";
 
 function FeatureRow({
   eyebrow,
@@ -40,29 +46,42 @@ export function Features() {
             Built around how Indian estimators actually work
           </h2>
           <p className="mt-5 max-w-lg font-mono text-sm leading-relaxed text-body">
-            From plan upload to a costed BOQ in Google Sheets — Nirman.AI handles the most
-            time-consuming parts of your estimating workflow.
+            From tender-PDF upload to a costed BOQ in Google Sheets — every answer anchored to an
+            element on the drawing, never a detached chat window.
           </p>
         </div>
 
         <div className="mt-20 space-y-24">
           <FeatureRow
-            eyebrow="Detection"
-            title="AI-powered element detection"
-            body="Nirman.AI finds slabs, columns, walls, and footings on your tender drawings — then hands them over for you to review, adjust, and lock in before takeoff."
-            visual={<ElementDetectionMock />}
+            eyebrow="Sheet intelligence"
+            title="Every sheet indexed the moment you upload"
+            body="One understanding pass at ingest reads the title block, general notes, and material grades — and maps every titled view with its bounding box. Rebar schedules arrive already transcribed, row by row. Select an element and it highlights on the drawing, ready to interrogate."
+            visual={<SheetIndexMock />}
           />
           <FeatureRow
             flip
             eyebrow="Grounded answers"
-            title="Ask the plan set anything"
-            body="Ask about any detail, dimension, or spec and get an answer in seconds with a direct link back to the source sheet — fast enough to use mid-takeoff, grounded enough to defend in a bid review."
+            title="Ask any element, get a defensible answer"
+            body="Element-scoped chat, grounded in the whole drawing set. Ask for steel, concrete, or grades and it computes — formula shown, sources cited. If a dimension isn't on the drawings, it tells you what's missing instead of inventing it."
             visual={<PlanChatMock />}
           />
           <FeatureRow
+            eyebrow="Cross-sheet fusion"
+            title="One element, four sheets — fused into one index"
+            body="A tank wall has its plan on one sheet, levels on the GAD, grade in the notes, rebar in a schedule. The Structure Mapper fuses the set into a single bill of elements — each traced to its sources and flagged ready, missing dims, or out of scope. So a layout sheet can never fabricate a BOQ."
+            visual={<StructureFusionMock />}
+          />
+          <FeatureRow
+            flip
+            eyebrow="Truth-3D"
+            title="The drawing set, rebuilt in measurable 3D"
+            body="Every solid is sized only from figured dimensions read off the sheets — grades colour-coded, water filled to its FSL, live section cut, a human figure for scale. Click any part and jump to the exact sheet it was read from. Nothing generated; everything traceable."
+            visual={<Truth3DMock />}
+          />
+          <FeatureRow
             eyebrow="Deliverable"
-            title="From drawing to a costed BOQ"
-            body="Quantities are computed, priced against live Indian material rates in ₹, buffered for risk, and written straight into your team's shared Google Sheet — sourced back to the drawing every step."
+            title="Five agents. One costed BOQ, filed where you work"
+            body="Quantities computed in a Python sandbox — never LLM arithmetic — priced against the project state's Schedule of Rates via live search, buffered for risk, and written as a fresh tab into your team's Google Sheet. Formula and source on every line."
             visual={<BoqSheetMock />}
           />
         </div>
