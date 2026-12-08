@@ -1,9 +1,17 @@
 # Nirman.AI (निर्माण.AI)
 
-> **Blueprint Intelligence Workspace for Indian Construction & EPC Teams**
-> **Track:** Autonomous Orchestration with Managed Agents
+> **Open-source, self-hostable blueprint intelligence for Indian construction, EPC & public-works teams**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Status: early alpha](https://img.shields.io/badge/status-early%20alpha-orange)
 
 ---
+
+**Bring your own key, keep your drawings.** Nirman.AI runs on your own machine or server with your
+own model API key. Tender drawings never leave your infrastructure except for the model calls you
+make, and there's no per-seat licence. You pay only for the tokens you use. That makes it workable
+for government engineering departments (PWD, irrigation, municipal bodies) and small contractors
+who can't upload tender sets to a closed SaaS or pay for enterprise takeoff software.
 
 Nirman.AI is a drawing-first estimation workspace designed to eliminate the manual, slow, and error-prone process of construction quantity takeoff and cost estimation. By combining a persisted per-sheet element index, element-anchored high-resolution crops, Google Gemini's multimodal capabilities, and an autonomous multi-agent pipeline, Nirman.AI turns dense, complex engineering blueprints into a costed, source-grounded **Bill of Quantities (BOQ)** written directly to a Google Sheet.
 
@@ -114,7 +122,7 @@ The id is stored per-project in the DB, and each run writes a **fresh tab** into
 ## 📂 Project Structure
 
 ```
-construct.ai/              # Root project directory (Nirman.AI)
+Nirman.AI/                 # Root project directory
 ├── backend/               # FastAPI backend application
 │   ├── app/
 │   │   ├── main.py        # FastAPI endpoints & server routing
@@ -220,10 +228,37 @@ construct.ai/              # Root project directory (Nirman.AI)
 
 ---
 
-## 📈 Success Criteria Met
+## 📈 Current Status
 
-* **Realblueprints:** Tested on official Maharashtra PWD RCC drawings, GAD bridge drawings, and overhead water tank schedules.
+* **Real blueprints:** Tested on official Maharashtra PWD RCC drawings, GAD bridge drawings, and overhead water tank schedules.
 * **Numerical Integrity:** Accurate calculation of concrete volumes and rebar weights verified via the Python Code Execution sandbox (no LLM math errors).
 * **Grounding:** Rates fetched in real-time for materials (cement, reinforcement steel, Ready-Mix Concrete) in INR (₹) specific to Indian regions.
 * **Truth-3D reconstruction:** The drawing set is rebuilt as an interactive, measurable 3D model — every solid sized from figured dimensions only, colour-coded by grade, with click-through provenance to the exact source sheet and element.
 * **State Persistence:** SQLite guarantees that uploaded blueprints, annotated canvas points, user comments, and historic BOQ estimates persist reliably across application restarts.
+
+---
+
+## 🗺️ Roadmap
+
+Nirman.AI is early alpha and built by one person. Planned work, roughly in order:
+
+- [ ] **Provider-agnostic model layer (BYOK).** Move every agent behind one interface so users can plug in the
+      provider they already pay for. Gemini works today; **Anthropic Claude** comes next, starting with the
+      drawing-reader (vision) and quantity-surveyor agents.
+- [ ] **Accuracy benchmark.** A public set of real drawings with hand-verified takeoffs (concrete m³, steel kg,
+      formwork m²), so every change to prompts or models is measured instead of judged by eye.
+- [ ] **Tests and CI** for ingestion, the Structure Mapper and the pipeline contracts.
+- [ ] **One-command self-hosting** (Docker Compose) for PWD offices and contractors without a dev team.
+- [ ] **Regional languages.** Hindi and Marathi Q&A for site engineers.
+- [ ] **Scanned / low-quality drawings.** Make ingestion robust to the photocopied tender sets common in the field.
+
+Issues and discussion on any of these are welcome.
+
+## 🤝 Contributing
+
+Contributions are welcome, especially from civil engineers, estimators and QS professionals who can share
+(non-confidential) drawings or check takeoffs by hand. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 📄 License
+
+[MIT](LICENSE) © 2026 Aniket Singh

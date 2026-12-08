@@ -1,7 +1,8 @@
 [project]
-name = "construct-ai"
+name = "nirman-ai"
 version = "0.1.0"
-description = "Add your description here"
+description = "Nirman.AI backend: blueprint takeoff and ₹ BOQ estimation for Indian construction & EPC teams"
+license = "MIT"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
