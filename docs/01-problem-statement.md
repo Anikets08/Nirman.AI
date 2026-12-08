@@ -1,7 +1,6 @@
 # 01 · Problem Statement
 
-**Project:** construct.ai — a blueprint intelligence workspace for Indian construction & EPC teams
-**Track:** Autonomous Orchestration with Managed Agents
+**Project:** Nirman.AI — a blueprint intelligence workspace for Indian construction & EPC teams
 
 ---
 
